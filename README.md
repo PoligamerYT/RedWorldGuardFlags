@@ -1,6 +1,32 @@
 # RedWorldGuardFlags
 New helpful [WorldGuard](https://dev.bukkit.org/projects/worldguard) Flags provided and supported by the [RedstoneWorld](https://redstoneworld.de) development team.
 
+## Arclight 1.20.1
+
+This fork targets Arclight Forge 1.20.1 with Java 17, WorldGuard 7.0.9,
+and WorldEdit 7.2.20. Place the server plugin JAR in the Bukkit `plugins`
+folder. The plugin adds no client component.
+
+The block break, block placement, block interaction, entity interaction, and
+entity damage list flags accept the registered `namespace:path` IDs of vanilla
+and modded objects. Separate multiple selectors with commas. For example:
+
+```text
+/rg flag workshop deny-break-blocks create:blaze_burner
+/rg flag workshop allow-interact-blocks minecraft:lever,create:depot
+/rg flag sanctuary deny-damage-entity create:potato_projectile
+/rg flag sanctuary deny-interact-entity minecraft:villager
+```
+
+Existing Bukkit names such as `STONE` and `SHEEP` remain valid. Namespace
+wildcards such as `create:*`, full-match expressions such as
+`r=create:.*_casing`, and registry tags such as `#minecraft:logs` are also
+supported. Selectors use the event's target and require the mod to expose
+the corresponding Bukkit event through Arclight.
+
+Build with Java 17 and `mvn package`.
+
+
 ## Used Flag-Types
 
 | Type             | Description                                                                                                                     | Example          |

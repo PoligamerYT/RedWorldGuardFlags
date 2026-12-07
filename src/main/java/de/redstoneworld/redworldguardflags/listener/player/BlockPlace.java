@@ -8,8 +8,7 @@ import de.redstoneworld.redworldguardflags.RedWorldGuardFlags;
 import de.redstoneworld.redworldguardflags.flagtypes.StringFlag;
 import de.redstoneworld.redworldguardflags.util.BukkitUtil;
 import de.redstoneworld.redworldguardflags.util.WorldGuardUtil;
-import de.redstoneworld.redutilities.material.MaterialHelper;
-import org.bukkit.Material;
+import de.redstoneworld.redworldguardflags.util.RegistrySelectors;
 import org.bukkit.block.BlockState;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -30,24 +29,24 @@ public class BlockPlace implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onBlockPlace(BlockPlaceEvent event) {
         LocalPlayer localPlayer = WorldGuardPlugin.inst().wrapPlayer(event.getPlayer());
-        Material targetMaterial = event.getBlock().getType();
+        var targetMaterial = event.getBlock().getType();
         
         if (!WorldGuardUtil.isRestrictedWorld(localPlayer.getWorld()) || WorldGuardUtil.hasWorldBypassPermission(localPlayer)) return;
         
         ApplicableRegionSet set = WorldGuardUtil.getRegionSet(event.getBlock().getLocation());
         
-        // Get the resulting MATERIAL list from the flag definition.
-        Set<Material> allowPlace = MaterialHelper.getMaterials(set.queryValue(null, StringFlag.ALLOW_PLACE));
-        Set<Material> denyPlace = MaterialHelper.getMaterials(set.queryValue(null, StringFlag.DENY_PLACE));
+        // Read the configured selectors without resolving them to Bukkit enums.
+        Set<String> allowPlace = set.queryValue(null, StringFlag.ALLOW_PLACE);
+        Set<String> denyPlace = set.queryValue(null, StringFlag.DENY_PLACE);
         
-        if ((denyPlace != null) && (denyPlace.contains(targetMaterial))) {
+        if (RegistrySelectors.matchesBlock(denyPlace, event.getBlockPlaced())) {
             event.setCancelled(true);
             plugin.getLogger().info("Cancelled block-place of " + targetMaterial + " because of the regional '" 
                     + FlagManager.FlagEnum.DENY_PLACE_BLOCKS.getFlagObj().getName() + "' flag result.");
             return;
         }
         
-        if ((allowPlace != null) && (!allowPlace.contains(targetMaterial))) {
+        if (RegistrySelectors.hasSelectors(allowPlace) && !RegistrySelectors.matchesBlock(allowPlace, event.getBlockPlaced())) {
             event.setCancelled(true);
             plugin.getLogger().info("Cancelled block-place of " + targetMaterial + " because it was not found in the regional '" 
                     + FlagManager.FlagEnum.ALLOW_PLACE_BLOCKS.getFlagObj().getName() + "' flag result.");

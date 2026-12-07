@@ -9,7 +9,6 @@ package de.redstoneworld.redworldguardflags;
 
 import de.redstoneworld.redworldguardflags.listener.environment.*;
 import de.redstoneworld.redworldguardflags.listener.player.*;
-import io.papermc.lib.PaperLib;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -35,7 +34,7 @@ public class RedWorldGuardFlags extends JavaPlugin {
         
         // register Events with Bukkit:
         
-        pluginMgn.registerEvents(new BlockDispense(this), this);
+        pluginMgn.registerEvents(new BlockDispense(), this);
         pluginMgn.registerEvents(new BlockFade(this), this);
         pluginMgn.registerEvents(new BlockForm(this), this);
         pluginMgn.registerEvents(new CreatureSpawn(this), this);
@@ -53,17 +52,11 @@ public class RedWorldGuardFlags extends JavaPlugin {
         pluginMgn.registerEvents(new PlayerFish(this), this);
         pluginMgn.registerEvents(new PlayerInteractBlock(this), this);
         pluginMgn.registerEvents(new PlayerInteractEntity(this), this);
-        pluginMgn.registerEvents(new PlayerInteractLectern(this), this);
+        pluginMgn.registerEvents(new PlayerInteractLectern(), this);
         pluginMgn.registerEvents(new PlayerInteractSign(this), this);
         
         
-        // register Events with PaperMC:
-        
-        PaperLib.suggestPaper(this);
-        
-        if (PaperLib.isPaper()) {
-            pluginMgn.registerEvents(new PlayerTrade(this), this);
-        }
+        pluginMgn.registerEvents(new PlayerTrade(), this);
 		
 	}
 		

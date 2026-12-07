@@ -3,12 +3,11 @@ package de.redstoneworld.redworldguardflags.listener.player;
 import com.sk89q.worldguard.LocalPlayer;
 import com.sk89q.worldguard.bukkit.WorldGuardPlugin;
 import com.sk89q.worldguard.protection.ApplicableRegionSet;
-import de.redstoneworld.redutilities.material.MaterialHelper;
+import de.redstoneworld.redworldguardflags.util.RegistrySelectors;
 import de.redstoneworld.redworldguardflags.FlagManager;
 import de.redstoneworld.redworldguardflags.RedWorldGuardFlags;
 import de.redstoneworld.redworldguardflags.flagtypes.StringFlag;
 import de.redstoneworld.redworldguardflags.util.WorldGuardUtil;
-import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -36,18 +35,18 @@ public class PlayerInteractBlock implements Listener {
         
         ApplicableRegionSet set = WorldGuardUtil.getRegionSet(clickedBlock.getLocation());
         
-        // Get the resulting MATERIAL list from the flag definition.
-        Set<Material> allowInteract = MaterialHelper.getMaterials(set.queryValue(null, StringFlag.ALLOW_BLOCK_INTERACT));
-        Set<Material> denyInteract = MaterialHelper.getMaterials(set.queryValue(null, StringFlag.DENY_BLOCK_INTERACT));
+        // Read the configured selectors without resolving them to Bukkit enums.
+        Set<String> allowInteract = set.queryValue(null, StringFlag.ALLOW_BLOCK_INTERACT);
+        Set<String> denyInteract = set.queryValue(null, StringFlag.DENY_BLOCK_INTERACT);
         
-        if ((denyInteract != null) && (denyInteract.contains(clickedBlock.getType()))) {
+        if (RegistrySelectors.matchesBlock(denyInteract, clickedBlock)) {
             event.setCancelled(true);
             plugin.getLogger().info("Cancelled block-interaction with " + event.getClickedBlock().getType() + " because of the regional '" 
                     + FlagManager.FlagEnum.DENY_INTERACT_BLOCKS.getFlagObj().getName() + "' flag result.");
             return;
         }
         
-        if ((allowInteract != null) && (!allowInteract.contains(clickedBlock.getType()))) {
+        if (RegistrySelectors.hasSelectors(allowInteract) && !RegistrySelectors.matchesBlock(allowInteract, clickedBlock)) {
             event.setCancelled(true);
             plugin.getLogger().info("Cancelled block-interaction with " + event.getClickedBlock().getType() + " because it was not found in the regional '" 
                     + FlagManager.FlagEnum.ALLOW_INTERACT_BLOCKS.getFlagObj().getName() + "' flag result.");

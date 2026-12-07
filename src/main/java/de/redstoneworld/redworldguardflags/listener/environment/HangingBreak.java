@@ -29,7 +29,8 @@ public class HangingBreak implements Listener {
         if (!set.testState(null, (StateFlag) FlagManager.FlagEnum.BOAT_BREAKTHROUGH.getFlagObj())) {
             
             // Check if a boat is in the near to the entity break:
-            if (!event.getEntity().getLocation().getNearbyEntitiesByType(Boat.class, 2).isEmpty()) {
+            var location = event.getEntity().getLocation();
+            if (!event.getEntity().getWorld().getNearbyEntities(location, 2, 2, 2, entity -> entity instanceof Boat).isEmpty()) {
                 event.setCancelled(true);
             }
         }

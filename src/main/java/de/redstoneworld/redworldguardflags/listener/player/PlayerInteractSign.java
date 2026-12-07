@@ -17,6 +17,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.block.Action;
 import org.bukkit.inventory.*;
 
 public class PlayerInteractSign implements Listener {
@@ -43,7 +44,7 @@ public class PlayerInteractSign implements Listener {
             
             if (!(event.getClickedBlock().getState() instanceof Sign)) return;
             
-            if (!(event.getAction().isRightClick())) return;
+            if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
             
             ItemStack item = event.getItem();
             

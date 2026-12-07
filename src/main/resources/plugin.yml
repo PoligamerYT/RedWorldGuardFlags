@@ -1,8 +1,8 @@
 name: RedWorldGuardFlags
 main: de.redstoneworld.redworldguardflags.RedWorldGuardFlags
-version: 0.3.1-Snapshot
-api-version: 1.21
+version: 0.3.1-arclight.1
+api-version: "1.20"
 description: Extra flags for WorldGuard
 authors: [RedstoneFuture, Xaver106]
 website: https://redstoneworld.de
-depend: [ WorldGuard, NBTAPI ]
+depend: [ WorldEdit, WorldGuard ]
